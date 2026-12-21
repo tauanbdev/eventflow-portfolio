@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+**/bin/
+**/obj/
+**/*.exe
+**/*.pdb
+**/notificador-config.json
+**/sessao.bin*
+.firebase/
+firebase-debug.log*
+*.local
+*.zip
+.DS_Store
+Thumbs.db
