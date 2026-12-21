@@ -1,0 +1,168 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function administrador() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/administradores/$(request.auth.uid))
+        && get(/databases/$(database)/documents/administradores/$(request.auth.uid)).data.ativo == true;
+    }
+    match /administradores/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+    function conviteValido() {
+      return request.resource.data.keys().hasOnly(['nome','nomeNormalizado','lado','observacoes','codigo','membros','criadoEm','atualizadoEm'])
+        && request.resource.data.keys().hasAll(['nome','nomeNormalizado','lado','observacoes','codigo','membros','criadoEm','atualizadoEm'])
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() > 0
+        && request.resource.data.nome.size() <= 100
+        && request.resource.data.nomeNormalizado is string
+        && request.resource.data.lado in ['Noivo','Noiva','Ambos']
+        && request.resource.data.observacoes is string
+        && request.resource.data.observacoes.size() <= 500
+        && request.resource.data.codigo is string
+        && request.resource.data.codigo.matches('^[a-f0-9]{32}$')
+        && request.resource.data.membros is list
+        && request.resource.data.membros.size() > 0
+        && request.resource.data.membros.size() <= 50
+        && request.resource.data.criadoEm is string
+        && request.resource.data.atualizadoEm is string;
+    }
+    match /convites/{conviteId} {
+      allow read, delete: if administrador();
+      allow create: if administrador() && conviteValido();
+      allow update: if administrador() && conviteValido()
+        && (request.resource.data.codigo == resource.data.codigo ||
+          (!existsAfter(/databases/$(database)/documents/rsvp/$(resource.data.codigo))
+           && existsAfter(/databases/$(database)/documents/rsvp/$(request.resource.data.codigo))));
+    }
+    // The 128-bit random code is a bearer credential assigned to each family.
+    // Unauthenticated clients cannot enumerate the public RSVP collection.
+    match /rsvp/{codigo} {
+      function respostasValidas() {
+        return request.resource.data.respostas is list
+          && request.resource.data.respostas.size() == resource.data.nomes.size()
+          && request.resource.data.respostas.hasOnly(['confirmado','recusado'])
+          && request.resource.data.respondidoEm == request.time;
+      }
+      allow get: if codigo.matches('^[a-f0-9]{32}$');
+      allow list, create, delete: if administrador();
+      allow update: if administrador() || (
+        codigo.matches('^[a-f0-9]{32}$')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['respostas','respondidoEm'])
+        && respostasValidas()
+      );
+    }
+
+    // Gift intents are scoped to the referenced invitation and its guests.
+    // Amounts are fixed integer cents. Only administrators reconcile reported payments.
+    match /presentes/{id} {
+      function convite(c) {
+        return get(/databases/$(database)/documents/rsvp/$(c)).data;
+      }
+      function idValido(d) {
+        return d.codigo is string && d.codigo.matches('^[a-f0-9]{32}$')
+          && d.txid is string && d.txid.matches('^TP[a-f0-9]{22}$')
+          && id == d.codigo + '_' + d.txid;
+      }
+      function novoPresente(d) {
+        return d.keys().hasOnly(['codigo','txid','pessoa','membroRef','nomes','presenteId','valorCentavos','status','criadoEm'])
+          && d.keys().hasAll(['codigo','txid','pessoa','membroRef','nomes','presenteId','valorCentavos','status','criadoEm'])
+          && idValido(d)
+          && exists(/databases/$(database)/documents/rsvp/$(d.codigo))
+          && d.nomes == convite(d.codigo).nomes
+          && d.pessoa is int && d.pessoa >= -1 && d.pessoa < d.nomes.size()
+          && d.membroRef is string && d.membroRef.matches('^[A-Za-z0-9-]{1,80}$')
+          && ((d.pessoa == -1 && d.membroRef == 'todos')
+            || (d.pessoa >= 0 && d.membroRef == convite(d.codigo).ids[d.pessoa]))
+          && getAfter(/databases/$(database)/documents/presenteLocks/$(d.codigo + '_' + d.membroRef + '_' + string(d.presenteId))).data.giftId == id
+          && d.presenteId is int && d.valorCentavos is int
+          && d.presenteId >= 1 && d.presenteId <= 10
+          && d.valorCentavos == [6000,10000,15000,20000,25000,35000,50000,75000,100000,200000][d.presenteId - 1]
+          && d.status == 'pendente' && d.criadoEm == request.time;
+      }
+      allow create: if novoPresente(request.resource.data);
+      allow get: if administrador() || (id.matches('^[a-f0-9]{32}_TP[a-f0-9]{22}$') && exists(/databases/$(database)/documents/rsvp/$(id[0:32])));
+      allow list: if administrador();
+      allow delete: if administrador();
+      function adminUpdate(d) {
+        return administrador() && d.diff(resource.data).affectedKeys().hasOnly(['status','recebidoCentavos','confirmadoEm','alteradoEm','alteradoPor','comprovanteHash'])
+          && ((resource.data.status in ['pendente','informado'] && d.status in ['recebido','cancelado'])
+              || (resource.data.status in ['recebido','cancelado'] && d.status == 'pendente'
+                  && get(/databases/$(database)/documents/presenteLocks/$(resource.data.codigo + '_' + resource.data.membroRef + '_' + string(resource.data.presenteId))).data.giftId == id))
+          && d.alteradoPor == request.auth.uid && d.alteradoEm == request.time
+          && d.recebidoCentavos is int && d.recebidoCentavos >= 0
+          && ((d.status == 'recebido' && d.recebidoCentavos > 0 && d.confirmadoEm == request.time
+            && (!d.diff(resource.data).affectedKeys().hasAny(['comprovanteHash'])
+              || (d.comprovanteHash is string && d.comprovanteHash.matches('^[a-f0-9]{64}$')
+                && getAfter(/databases/$(database)/documents/pixComprovantes/$(d.comprovanteHash)).data.giftId == id)))
+            || (d.status != 'recebido' && d.recebidoCentavos == 0 && d.confirmadoEm == null
+              && !d.diff(resource.data).affectedKeys().hasAny(['comprovanteHash'])));
+      }
+      allow update: if adminUpdate(request.resource.data) || (
+        idValido(resource.data)
+        && exists(/databases/$(database)/documents/rsvp/$(resource.data.codigo))
+        && resource.data.status == 'pendente'
+        && request.resource.data.status == 'informado'
+        && request.resource.data.informadoEm == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','informadoEm'])
+      );
+    }
+
+    // One open intent per person/invitation/item; committed atomically with the gift.
+    match /presenteLocks/{slot} {
+      function novoLock(d) {
+        let gift = getAfter(/databases/$(database)/documents/presentes/$(d.giftId)).data;
+        return d.keys().hasOnly(['codigo','membroRef','presenteId','giftId','atualizadoEm'])
+          && d.keys().hasAll(['codigo','membroRef','presenteId','giftId','atualizadoEm'])
+          && d.codigo is string && d.codigo.matches('^[a-f0-9]{32}$')
+          && d.membroRef is string && d.membroRef.matches('^[A-Za-z0-9-]{1,80}$')
+          && d.presenteId is int && d.presenteId >= 1 && d.presenteId <= 10
+          && slot == d.codigo + '_' + d.membroRef + '_' + string(d.presenteId)
+          && d.giftId is string && d.giftId.matches('^[a-f0-9]{32}_TP[a-f0-9]{22}$')
+          && d.atualizadoEm == request.time
+          && !exists(/databases/$(database)/documents/presentes/$(d.giftId))
+          && gift.codigo == d.codigo && gift.membroRef == d.membroRef
+          && gift.presenteId == d.presenteId && gift.status == 'pendente';
+      }
+      allow get: if administrador() || (slot.matches('^[a-f0-9]{32}_[A-Za-z0-9-]{1,80}_([1-9]|10)$') && exists(/databases/$(database)/documents/rsvp/$(slot[0:32])));
+      allow list: if administrador();
+      allow create: if novoLock(request.resource.data);
+      allow update: if novoLock(request.resource.data)
+        && get(/databases/$(database)/documents/presentes/$(resource.data.giftId)).data.status in ['recebido','cancelado'];
+      allow delete: if administrador();
+    }
+    // Immutable reservation of a bank reference hash; no raw Pix reference is retained.
+    match /pixComprovantes/{hash} {
+      allow read: if administrador();
+      allow create: if administrador() && hash.matches('^[a-f0-9]{64}$')
+        && request.resource.data.keys().hasOnly(['giftId','criadoEm','criadoPor'])
+        && request.resource.data.keys().hasAll(['giftId','criadoEm','criadoPor'])
+        && request.resource.data.giftId is string
+        && request.resource.data.criadoEm == request.time && request.resource.data.criadoPor == request.auth.uid
+        && getAfter(/databases/$(database)/documents/presentes/$(request.resource.data.giftId)).data.comprovanteHash == hash
+        && getAfter(/databases/$(database)/documents/presentes/$(request.resource.data.giftId)).data.status == 'recebido';
+      allow update: if false;
+      allow delete: if administrador();
+    }
+    match /historicoPresentes/{id} {
+      allow read: if administrador();
+      allow create: if administrador()
+        && request.resource.data.keys().hasOnly(['giftId','acao','statusAnterior','valorAnterior','valorNovo','criadoEm','criadoPor'])
+        && request.resource.data.keys().hasAll(['giftId','acao','statusAnterior','valorAnterior','valorNovo','criadoEm','criadoPor'])
+        && request.resource.data.giftId is string
+        && request.resource.data.criadoPor == request.auth.uid
+        && request.resource.data.criadoEm == request.time
+        && request.resource.data.valorAnterior is int && request.resource.data.valorNovo is int
+        && get(/databases/$(database)/documents/presentes/$(request.resource.data.giftId)).data.status == request.resource.data.statusAnterior
+        && getAfter(/databases/$(database)/documents/presentes/$(request.resource.data.giftId)).data.status == request.resource.data.acao
+        && request.resource.data.statusAnterior != request.resource.data.acao
+        && getAfter(/databases/$(database)/documents/presentes/$(request.resource.data.giftId)).data.alteradoEm == request.time
+        && getAfter(/databases/$(database)/documents/presentes/$(request.resource.data.giftId)).data.recebidoCentavos == request.resource.data.valorNovo;
+      allow update, delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

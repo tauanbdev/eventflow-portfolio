@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="banner.png" alt="EventFlow — Wedding operations: RSVP, gifts, alerts" width="100%">
+  <img src="docs/media/banner.png" alt="EventFlow — Wedding operations: RSVP, gifts, alerts" width="100%">
 </p>
 
 # EventFlow — Wedding Operations Platform
@@ -9,33 +9,34 @@
 ![Firebase](https://img.shields.io/badge/Firebase-Firestore%20%26%20Auth-DD2C00?logo=firebase)
 ![Windows](https://img.shields.io/badge/Windows-C%23%20WinForms-512BD4)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Status](https://img.shields.io/badge/status-demo%20validated%20locally-blue)
+![Version](https://img.shields.io/badge/version-1.1.0-blue)
+[![CI](https://github.com/tauanbdev/eventflow-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/tauanbdev/eventflow-portfolio/actions/workflows/ci.yml)
+
+**[Live guest demo](https://eventflow-tauanbdev.vercel.app/)** · **[Live operations dashboard](https://eventflow-tauanbdev.vercel.app/admin.html)** · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 > An event management platform that connects private invitations, individual RSVP, a gift registry, administrative reconciliation and desktop notifications.
 
 Originally inspired by a real wedding planning workflow, EventFlow is a sanitized, fictional portfolio edition. It demonstrates full-stack engineering decisions without exposing personal data, payment identifiers or the original event infrastructure.
 
-## Source code download
-
-[Download the complete EventFlow source archive](EventFlow_Portfolio_GitHub.zip) and extract the `eventflow-portfolio/` folder before running the commands below. The archive contains all 37 source, test, documentation and configuration files with their original directory structure. This repository currently distributes the source as an archive; unpacked paths and automated GitHub CI are pending migration.
-
 ## What it solves
 
-- **Guests:** find their invitation through a private family link, RSVP individually and register gift intentions.
+- **Guests:** find their invitation through a private family link, RSVP individually and register gift intentions, and safely simulate card authorization.
 - **Organizers:** create invitation groups, share personalized links, monitor attendance and reconcile actual received amounts with an audit trail.
 - **Desktop:** a Windows tray companion for polling an authorized Firebase project and surfacing relevant changes.
 - **Recruiters:** run the local demonstration without Firebase credentials, a payment account or any external service.
 
 ## Visual demo
 
-Run the demo below to interact with these screens. The capture slots are intentionally labeled pending; see capture instructions in the archive (`docs/media/README.md`).
+The public demonstration uses fictional guests and browser-local storage. It requires no account, secrets, payment credentials, or installation. The captures are from the deployed v1.1.0 experience.
 
-| Guest experience (mobile) | Operations dashboard (desktop) |
+| Guest experience | Operations dashboard |
 | :---: | :---: |
-| *Screenshot pending: guest-mobile.png* | *Screenshot pending: admin-dashboard.png* |
-| Private group link and individual attendance | RSVP metrics, gifts and audit history |
+| ![Guest experience with invitation envelope](docs/media/guest-experience.jpg) | ![Operations dashboard with attendance progress](docs/media/admin-dashboard.jpg) |
+| Responsive invitation, countdown, RSVP, and catalog | Attendance, reconciliation, and audit history |
 
-**Workflow recording:** asset slot `docs/media/workflow.gif` — record a guest RSVP, gift request, reported payment and administrator reconciliation. No real payment is initiated in the demo.
+![Workflow demo: invitation, RSVP, gift, and dashboard](docs/media/workflow.gif)
+
+The automated browser suite passed on GitHub Actions and produced a 390-pixel mobile capture and a full dashboard capture. Download the **browser-test-captures** artifact from the [verified CI run](https://github.com/tauanbdev/eventflow-portfolio/actions/runs/50924886232).
 
 ## Architecture
 
@@ -73,6 +74,8 @@ The same domain module handles invitation IDs, independent responses, the gift c
 Prerequisites: Node.js 22 or newer, npm, a modern browser.
 
 ```bash
+git clone https://github.com/tauanbdev/eventflow-portfolio.git
+cd eventflow-portfolio
 npm ci
 npm run dev
 ```
@@ -81,7 +84,7 @@ Open <http://127.0.0.1:4173/> for guests, and <http://127.0.0.1:4173/admin.html>
 
 1. Select **Use sample invitation** and select a response per guest.
 2. Save the responses. Choose a gift and select the giver.
-3. Register the gift and report payment (simulated; no real Pix).
+3. Register the gift and either report payment or simulate card authorization (no real Pix or card details).
 4. Open the admin dashboard in another tab of the same browser profile, click **Open demo dashboard**, and confirm the actual amount for the simulated payment.
 5. Inspect the audit section. **Reset demo records** clears local RSVP responses, gift records and history while retaining invitation groups.
 
@@ -97,10 +100,19 @@ npm run preview  # serves the last generated build
 npm run check    # all three checks
 ```
 
+## Verification
+
+- **Passed locally:** 12 deterministic tests, JavaScript syntax/source checks, reproducible demo build.
+- **Verified on the deployed demo:** invitation envelope, countdown, individual RSVP, simulated card authorization, dashboard filtering, manual reconciliation, and audit transition.
+- **Passed in GitHub Actions:** web checks (including scoped strict TypeScript checking), Chromium browser E2E, Firestore Emulator rules tests, and Windows compilation/offline self-test. [View verified CI run](https://github.com/tauanbdev/eventflow-portfolio/actions/runs/50924886232). The Windows job does not establish real-device tray compatibility, and emulator coverage is not a complete security audit.
+- **Not production-ready:** external payment verification, cloud staging, invitation revocation, complete accessibility audit and Windows real-device testing require further validation.
+
+See [deployment and verification](docs/DEPLOYMENT.md) and the [engineering review](docs/ENGINEERING-REVIEW.md).
+
 ## Optional integrations
 
-- Firebase staging setup (see `docs/ENGINEERING-REVIEW.md` in the archive): configure a fresh project, admin allowlist and rules. Cloud integration has not been end-to-end validated for this edition.
-- Windows notifier (see `docs/ENGINEERING-REVIEW.md` in the archive): compile, self-test and configure the tray client. No binary or credentials are checked in.
+- [Firebase staging setup](docs/ENGINEERING-REVIEW.md#firebase-staging): configure a fresh project, admin allowlist and rules. Cloud integration has not been end-to-end validated for this edition.
+- [Windows notifier](docs/ENGINEERING-REVIEW.md#windows-notifier): compile, self-test and configure the tray client. No binary or credentials are checked in.
 
 ## Repository layout
 
@@ -129,17 +141,8 @@ docs/                    visual assets and engineering notes
 
 ## Roadmap
 
-- [x] Public-safe web demo, separated domain and persistence layers
-- [x] Automated domain/demo tests and build checks
-- [x] Cloud adapter and portable Windows source prepared
-- [ ] Browser E2E and Firebase Emulator security/race-condition tests
-- [ ] Verify Windows compilation and tray behavior on real Windows/CI
-- [ ] Add GIF, mobile and dashboard screen captures
-- [ ] Invitation rotation/revocation, migration and organizer editing
-- [ ] Harden audit immutability, abuse protection, backups and monitoring
-- [ ] Accessibility audit, stronger linting and TypeScript migration
-- [ ] Optional bank/provider integration only after security and consent review
+[Current engineering roadmap](ROADMAP.md) separates implemented functionality from work that is configured but not independently verified.
 
 ## License
 
-MIT for original publishable code, subject to the repository owner's approval. The bundled QR encoder retains its third-party MIT copyright notice. Personal wedding media, contact details, private keys and production configuration are excluded.
+MIT for the original publishable code. The bundled QR encoder retains its third-party MIT copyright notice. Personal wedding media, contact details, private keys and production configuration are excluded.

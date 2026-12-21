@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="A fictional wedding invitation and safe event-management demo.">
+  <title>EventFlow | Alex & Taylor</title>
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body class="invite">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav">
+    <a class="brand" href="./">eventflow<span> / guest experience</span></a>
+    <nav aria-label="Main navigation"><a href="#details">Details</a><a href="#rsvp">RSVP</a><a href="#gifts">Registry</a><a class="nav-link" href="./admin.html">Admin console ↗</a></nav>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <p class="eyebrow">A CELEBRATION OF LOVE</p>
+        <h1 id="title">Alex <span class="amp">&amp;</span> Taylor</h1>
+        <p class="hero-subtitle">Together, at last.</p>
+        <p class="date">SUNDAY · 18 APRIL 2027 · 4:00 PM BRT</p>
+        <p class="hero-intro">With full hearts, we invite you to celebrate the beginning of our next chapter.</p>
+        <a class="primary" href="#rsvp">Respond to invitation</a>
+        <p class="demo-note" id="mode" role="status"></p>
+      </div>
+      <div class="envelope-stage" aria-label="Interactive invitation">
+        <div class="envelope-paper" id="envelopePaper">
+          <div class="monogram">A<span>&amp;</span>T</div>
+          <p>THE WEDDING OF</p>
+          <strong>Alex &amp; Taylor</strong>
+          <span>APRIL 18, 2027</span>
+        </div>
+        <div class="envelope" aria-hidden="true"><div class="flap"></div><div class="seal">A&amp;T</div></div>
+        <button type="button" class="envelope-button" id="openInvite" aria-expanded="false" aria-controls="envelopePaper">Open the envelope</button>
+      </div>
+    </section>
+    <section id="details" class="details-section">
+      <div class="section-head"><p class="eyebrow">THE CELEBRATION</p><h2>Save the date.</h2><p>The details of a fictional event, presented as a reusable invitation.</p></div>
+      <div class="details-grid">
+        <article><span class="detail-icon">✦</span><h3>When</h3><p>Sunday, April 18, 2027<br>4:00 PM BRT</p></article>
+        <article><span class="detail-icon">◇</span><h3>Where</h3><p>The Olive Garden Estate<br>Fictional demonstration venue</p></article>
+        <article><span class="detail-icon">✧</span><h3>Dress code</h3><p>Garden formal<br>Earth tones and soft neutrals</p></article>
+      </div>
+      <div class="countdown" aria-label="Countdown to the fictional event">
+        <p class="eyebrow">UNTIL WE CELEBRATE</p>
+        <div class="countdown-grid" id="countdown"><div><strong id="days">—</strong><span>Days</span></div><div><strong id="hours">—</strong><span>Hours</span></div><div><strong id="minutes">—</strong><span>Minutes</span></div><div><strong id="seconds">—</strong><span>Seconds</span></div></div>
+        <p id="countdownStatus" class="demo-note">Event time: 4 PM BRT (UTC−03:00).</p>
+      </div>
+    </section>
+    <section class="split" id="rsvp" aria-labelledby="rsvp-title">
+      <div><p class="eyebrow">01 / ATTENDANCE</p><h2 id="rsvp-title">Will you join us?</h2><p>Open your private family link, search your name, and respond for each person independently.</p><p class="muted">Demo visitors can use the sample invitation below. No registration is sent to a real guest list.</p></div>
+      <div class="card"><form id="search"><label for="code">Invitation code<input id="code" required pattern="[a-f0-9]{32}" autocomplete="off" placeholder="Private invitation code"></label><label for="name">Name<input id="name" required placeholder="Your name" autocomplete="off"></label><button class="primary">Find invitation</button><button type="button" id="sample" class="secondary" hidden>Use sample invitation</button></form><div id="responses"></div><p id="rsvpStatus" role="status" class="message"></p></div>
+    </section>
+    <section id="gifts" aria-labelledby="gifts-title">
+      <div class="section-head"><p class="eyebrow">02 / REGISTRY</p><h2 id="gifts-title">Make a little mischief.</h2><p>Choose a gift, identify the guest, and optionally report a payment.</p></div><div id="catalog" class="catalog"></div>
+    </section>
+    <section id="giftForm" class="card gift-form" hidden aria-labelledby="chosen">
+      <h2 id="chosen"></h2><label for="person">Who is giving?<select id="person"></select></label><button id="request" class="primary">Register gift</button><p id="giftStatus" class="message" role="status"></p>
+      <div id="payment" hidden>
+        <canvas id="qr" aria-label="Pix QR code" hidden></canvas><textarea id="payload" aria-label="Pix copy and paste code" readonly rows="4" hidden></textarea><button id="copyPix" hidden class="secondary">Copy Pix code</button>
+        <div id="simulatedMethods" hidden><p class="eyebrow">DEMONSTRATION PAYMENT</p><p>Try either simulated payment method. No money moves and no card information is collected.</p><button id="cardDemo" class="secondary">Simulate card authorization</button></div>
+        <button id="report" class="secondary">Report payment (not bank confirmation)</button>
+      </div>
+    </section>
+    <section id="guide" class="guide-section">
+      <div class="section-head"><p class="eyebrow">GUEST GUIDE</p><h2>Make the evening yours.</h2></div>
+      <div class="guide-grid">
+        <details><summary>When should I arrive?</summary><p>Arrive 30 minutes before the fictional ceremony to settle in.</p></details>
+        <details><summary>Can I RSVP for my family?</summary><p>Yes. Each member can receive an independent response through the family invitation.</p></details>
+        <details><summary>Are these gifts real?</summary><p>No. This portfolio demonstration never connects to a real payment account or sends a real confirmation.</p></details>
+        <details><summary>Where is my information stored?</summary><p>The public demo uses your browser's local storage. The administrator console is a demonstration, not an authentication boundary.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer><strong>EventFlow</strong> · fictional data · independent RSVP · gift intent tracking</footer>
+  <script type="module" src="./src/invitation.mjs"></script>
+  <script type="module" src="./src/experience.mjs"></script>
+</body>
+</html>

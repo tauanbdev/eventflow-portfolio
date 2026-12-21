@@ -1,0 +1,5 @@
+{
+ "firebase": {"apiKey": "YOUR_API_KEY", "projectId": "YOUR_PROJECT_ID"},
+ "painel": "http://127.0.0.1:4173/admin.html",
+ "presentes": {"1":"A little help","2":"Wardrobe truce","3":"Half the bed","4":"Extra photo storage","5":"Marriage survival course","6":"Dinner without checking the price","7":"Groceries for married life","8":"VIP buffet access","9":"Blessed contribution","10":"Honeymoon investor"}
+}
