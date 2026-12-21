@@ -20,7 +20,8 @@
 ## Pending external verification
 
 - [ ] Inspect the mobile capture artifact visually and verify real tray notifications on a Windows device.
-- [ ] Connect the Vercel project to the GitHub source and validate a Git-triggered build.
+- [x] Connect the Vercel project to the GitHub source (limited to this repository).
+- [ ] Validate a Git-triggered production build.
 - [ ] Create an isolated staging Firebase project and test across devices.
 
 ## Future production gates
