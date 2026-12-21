@@ -15,7 +15,7 @@
 - Prepared reproducible Git-based Vercel build configuration; direct deployment was verified.
 
 ### Verification
-12 automated Node tests, syntax/source checks, and the demo build passed locally. The deployed fictional guest and organizer workflow was manually exercised. Browser automation, Firebase Emulator, TypeScript CI, and Windows compilation require successful CI runs before they are considered verified.
+12 automated Node tests, syntax/source checks, and the demo build passed locally. The deployed fictional guest and organizer workflow was manually exercised. GitHub Actions reported success across the web (including scoped strict TypeScript check), Chromium/mobile browser, Firestore Emulator, and Windows compile/offline self-test jobs. See [CI run #1](https://github.com/tauanbdev/eventflow-portfolio/actions/runs/50924886232). Live cloud staging and Windows tray behavior on a real device remain unverified.
 
 ## 1.0.0 — Portfolio baseline
 

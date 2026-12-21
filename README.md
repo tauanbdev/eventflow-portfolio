@@ -10,6 +10,7 @@
 ![Windows](https://img.shields.io/badge/Windows-C%23%20WinForms-512BD4)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Version](https://img.shields.io/badge/version-1.1.0-blue)
+[![CI](https://github.com/tauanbdev/eventflow-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/tauanbdev/eventflow-portfolio/actions/workflows/ci.yml)
 
 **[Live guest demo](https://eventflow-tauanbdev.vercel.app/)** · **[Live operations dashboard](https://eventflow-tauanbdev.vercel.app/admin.html)** · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
@@ -35,7 +36,7 @@ The public demonstration uses fictional guests and browser-local storage. It req
 
 ![Workflow demo: invitation, RSVP, gift, and dashboard](docs/media/workflow.gif)
 
-The automated browser suite is configured to produce a 390-pixel mobile capture and a full dashboard capture as CI artifacts; execution of that suite is pending.
+The automated browser suite passed on GitHub Actions and produced a 390-pixel mobile capture and a full dashboard capture. Download the **browser-test-captures** artifact from the [verified CI run](https://github.com/tauanbdev/eventflow-portfolio/actions/runs/50924886232).
 
 ## Architecture
 
@@ -103,7 +104,7 @@ npm run check    # all three checks
 
 - **Passed locally:** 12 deterministic tests, JavaScript syntax/source checks, reproducible demo build.
 - **Verified on the deployed demo:** invitation envelope, countdown, individual RSVP, simulated card authorization, dashboard filtering, manual reconciliation, and audit transition.
-- **Configured, pending CI verification:** mobile browser E2E tests, Firebase emulator authorization and concurrency tests, incremental strict TypeScript checking, and Windows compilation/self-test. The workflow does not establish production security or Windows tray compatibility until executed successfully.
+- **Passed in GitHub Actions:** web checks (including scoped strict TypeScript checking), Chromium browser E2E, Firestore Emulator rules tests, and Windows compilation/offline self-test. [View verified CI run](https://github.com/tauanbdev/eventflow-portfolio/actions/runs/50924886232). The Windows job does not establish real-device tray compatibility, and emulator coverage is not a complete security audit.
 - **Not production-ready:** external payment verification, cloud staging, invitation revocation, complete accessibility audit and Windows real-device testing require further validation.
 
 See [deployment and verification](docs/DEPLOYMENT.md) and the [engineering review](docs/ENGINEERING-REVIEW.md).
