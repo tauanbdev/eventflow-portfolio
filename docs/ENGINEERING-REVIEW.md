@@ -8,11 +8,11 @@
 | Original admin HTML | Never commit original IDs and links; responsibilities moved into UI, domain and adapter modules. |
 | Original Windows ZIP | Never commit installer or compiled files; extracted and adapted source to external configuration, with build and install scripts. |
 | apps/web/src/domain.mjs | Money in cents, fixed catalog, independent RSVP, random IDs; stricter transition checks; strict JSDoc type-checking starts with presentation.mjs. |
-| apps/web/src/firebase-repository.mjs | Emulator test cases added; execution and broader staging validation pending. |
-| infra/firebase/firestore.rules | Rule transition and audit checks tightened; emulator tests added, execution pending. Abuse protection requires further work. |
+| apps/web/src/firebase-repository.mjs | Emulator test cases passed in CI; broader staging validation pending. |
+| infra/firebase/firestore.rules | Rule transition and audit checks tightened; emulator tests passed in CI. Abuse protection requires further work. |
 | apps/notifier/src/Notifier.cs | Compile on Windows, validate sign-in, expiry/refresh, DPAPI, network errors, polling and baseline behavior. Consider modern .NET migration. |
-| package.json / tools | Node commands and build ready; current lint checks syntax and basic patterns only, not ESLint or static typing. Add formatting and stricter lint rules. |
-| Visual docs | Desktop captures and workflow GIF recorded from the deployed fictional demo. Mobile CI artifacts pending. |
+| package.json / tools | Node commands and build ready; current lint checks syntax and basic patterns; separate strict JSDoc TypeScript checking passed for presentation.mjs. Add formatting and stricter lint rules. |
+| Visual docs | Desktop captures and workflow GIF recorded from the deployed fictional demo. Mobile CI artifacts generated; visual review pending. |
 
 ## Firebase staging
 
@@ -44,7 +44,7 @@ notepad ./apps/notifier/bin/notificador-config.json
 ./apps/notifier/bin/EventFlowNotifier.exe
 ```
 
-Edit the local configuration to point to staging Firebase and the organizer panel. Sign in with the authorized test admin. The optional install script copies the executable/config into LocalAppData; uninstall script removes the local installation. Windows binary and live notifications were not verified in the Linux environment. Existing UI strings remain in Portuguese. The notifier polls the cloud directly rather than the demo LocalStorage, and session storage uses Windows DPAPI.
+Edit the local configuration to point to staging Firebase and the organizer panel. Sign in with the authorized test admin. The optional install script copies the executable/config into LocalAppData; uninstall script removes the local installation. The Windows compile and offline self-test passed in GitHub Actions; live notifications and real-device tray behavior remain unverified. Existing UI strings remain in Portuguese. The notifier polls the cloud directly rather than the demo LocalStorage, and session storage uses Windows DPAPI.
 
 ## Production gates
 
