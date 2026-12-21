@@ -71,7 +71,7 @@ The same domain module handles invitation IDs, independent responses, the gift c
 
 ## Quick start (local demo)
 
-Prerequisites: Node.js 22 or newer, npm, a modern browser.
+Prerequisites: Node.js 22 LTS, npm, a modern browser.
 
 ```bash
 git clone https://github.com/tauanbdev/eventflow-portfolio.git
@@ -104,6 +104,7 @@ npm run check    # all three checks
 
 - **Passed locally:** 12 deterministic tests, JavaScript syntax/source checks, reproducible demo build.
 - **Verified on the deployed demo:** invitation envelope, countdown, individual RSVP, simulated card authorization, dashboard filtering, manual reconciliation, and audit transition.
+- **Verified Git-based delivery:** the Vercel production project is connected to this repository; commit `280d466` deployed successfully to the live URL.
 - **Passed in GitHub Actions:** web checks (including scoped strict TypeScript checking), Chromium browser E2E, Firestore Emulator rules tests, and Windows compilation/offline self-test. [View verified CI run](https://github.com/tauanbdev/eventflow-portfolio/actions/runs/50924886232). The Windows job does not establish real-device tray compatibility, and emulator coverage is not a complete security audit.
 - **Not production-ready:** external payment verification, cloud staging, invitation revocation, complete accessibility audit and Windows real-device testing require further validation.
 

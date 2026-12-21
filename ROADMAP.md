@@ -21,7 +21,7 @@
 
 - [ ] Inspect the mobile capture artifact visually and verify real tray notifications on a Windows device.
 - [x] Connect the Vercel project to the GitHub source (limited to this repository).
-- [ ] Validate a Git-triggered production build.
+- [x] Validate a Git-triggered production build: commit `280d466` deployed successfully and the public demo was smoke-tested.
 - [ ] Create an isolated staging Firebase project and test across devices.
 
 ## Future production gates

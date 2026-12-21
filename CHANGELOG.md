@@ -12,7 +12,7 @@
 ### Changed
 - Tightened name-token matching, gift state transitions, stale-intent reopening, and Firestore rule checks.
 - Improved keyboard focus, reduced-motion behavior, form labels, and responsive presentation.
-- Prepared reproducible Git-based Vercel build configuration; direct deployment was verified.
+- Connected the Vercel project to this repository and verified a Git-triggered production compilation. Pinned Node 22.x to match CI and avoid automatic major upgrades.
 
 ### Verification
 12 automated Node tests, syntax/source checks, and the demo build passed locally. The deployed fictional guest and organizer workflow was manually exercised. GitHub Actions reported success across the web (including scoped strict TypeScript check), Chromium/mobile browser, Firestore Emulator, and Windows compile/offline self-test jobs. See [CI run #1](https://github.com/tauanbdev/eventflow-portfolio/actions/runs/50924886232). Live cloud staging and Windows tray behavior on a real device remain unverified.
